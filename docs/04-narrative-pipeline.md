@@ -4,36 +4,116 @@ The narrative pipeline turns each text into a structured
 `NarrativeFeatures` record (see
 [`08-narrative-feature-schema.md`](08-narrative-feature-schema.md) for the
 schema). It is **interpretable by design**: each feature has a clear
-provenance (BookNLP, `langextract`, SentiArt, Vera, an NLI model, an LLM
+provenance (BookNLP, `langextract`, SentiArt, an NLI model, an LLM
 prompt, or a hand-coded heuristic).
 
 The prototype targets **English texts only**.
 
-## Tool responsibilities per feature family
+## Central distinction
 
-The pipeline uses three complementary primary taggers plus a small set
-of supporting models. Tools are **not substitutes**:
+> **Text features are potential antecedents of reading experience; SWAS
+> dimensions are reader-response outcomes.**
+
+The schema keeps these levels separate. SWAS measures attention, emotional
+engagement, mental imagery, and transportation; it is not a taxonomy of textual
+properties. The feature-to-SWAS links below are therefore **validation
+hypotheses**, not predetermined scoring rules. Reader-relative constructs
+(sympathy, empathy, perceived similarity, character alignment, perceived
+realism) are returned at Layer 2, not extracted here.
+
+## Feature families
+
+The narrative pipeline emits **six absorption-relevant text-feature families**
+followed by a separate **moral-framing family**. It uses three complementary
+primary taggers plus a small set of supporting models. Tools are **not
+substitutes**:
 
 - **BookNLP** is deterministic and cheap; it handles the "who/what is
   mentioned, who said what, where, when" layer.
 - **`langextract`** is LLM-driven with source grounding; it handles
-  the semantic / interpretive features (morals, scene boundaries, POV,
-  character traits and goals, causal links).
+  the semantic / interpretive features (focalization, interiority, goals,
+  morals, causal / motivational chains) and returns evidence spans.
 - **SentiArt** computes valence / arousal / Emotion-Potential at word,
-  scene, and story level, plus pseudo-Big5 per character.
+  scene, and story level, plus the evidence-backed character Pseudo-Big Five.
 
-| # | Feature family | Primary tagger | Operationalization | Output fields |
-|---|---|---|---|---|
-| 1 | **Verisimilitude** (Cho et al. 2014) | **Vera** + sentence-embedding NN + WikiData + LLM fallback | Plausibility from Vera over event statements; typicality from `all-MiniLM-L6-v2` distance to per-genre reference corpus; factuality from WikiData entity-linking ratio over BookNLP entities; consistency cross-linked from family #2; perceptual quality cross-linked from family #5. | `event.{plausibility, typicality, factuality, consistency, perceptual_quality}` |
-| 2 | **Narrative consistency** (Busselle & Bilandzic 2008) | **BookNLP coref** + **DeBERTa-v3-MNLI** | Coref-chain stability (BookNLP cluster mention ratio) + contradiction density (sliding-window sentence-pair NLI, `P(contradiction) > 0.7`, per 100 pairs). | `event.coref_stability`, `event.contradiction_density` |
-| 3 | **Identifiable-character density** (van Laer 2014 ρ≈.20) | **BookNLP** + `langextract` | Named characters with stable coref cluster, ≥1 quote (BookNLP), ≥1 attributed trait/goal (`langextract`). | `character.count`, `character.salience`, `character.identifiability` |
-| 4 | **POV / focalization** | `langextract` + BookNLP pronoun-ratio sanity check | Categorical with confidence. | `character.pov_type`, `character.pov_confidence` |
-| 5 | **Imaginable plot / scene concreteness** (van Laer 2014 ρ≈.29) | **SentiArt** + Brysbaert concreteness norms + BookNLP supersense densities | Scene-level concreteness + sensory density + named-place density + AAP arc. | `story_world.{concreteness, sensory_density, named_place_density, aap_arc}` |
-| 6 | **Eventfulness / conflict / causal clarity** | **BookNLP** event tagger + `langextract` causal-link extraction | Events per 100 tokens; conflict-tagged subset; LLM-rated causal clarity with grounded evidence spans. | `event.{eventfulness, conflict_density, causal_clarity}` |
-| 7 | **Emotional intensity** | **SentiArt** | Mean EP + emotional-peak count (scene EP z-score > 2). | `story_world.{aap_mean, emo_peaks}` |
-| 8 | **Character pseudo-Big5** (Jacobs 2019) | **SentiArt** seed-word projection; LLM fallback | OCEAN percentiles via fastText `cc.en.300`; LLM fallback uses BookNLP quotes + `langextract` traits. | `character.pseudo_big5[name]`, `character.pseudo_big5_method[name]` |
-| 9 | **Character emotional figure profile** | **SentiArt** | Per-character within-text percentiles of valence / arousal / EP. | `character.affect_map[name].{valence_percentile, arousal_percentile, ep_percentile}` |
-| 10 | **Moral propositions + MFT** | **`langextract`** with Hobson-style staged prompts | Each proposition carries a `char_interval` for downstream grounded comparisons in Layer 3. | `moral.propositions` |
+| # | Feature family | Primary tagger | Operationalization | Output fields | Main SWAS relationship |
+|---|---|---|---|---|---|
+| 1 | **Narrative perspective and character access** | `langextract` + BookNLP | Scene-level focalization + focalizing character; degree of interiority; protagonist salience; goal clarity; speaker-attribution stability. | `narrative_form.*` | Emotional engagement |
+| 2 | **Imagery affordances** | Brysbaert norms + `langextract` + BookNLP supersense | Lexical concreteness + sensory-detail density + setting specificity + imageable action, with evidence passages. | `imagery_affordances.*` | Mental imagery |
+| 3 | **Affective dynamics** | **SentiArt** | Scene-level valence and Emotion-Potential arcs; emotional peaks; character-linked emotional cues. | `affective_dynamics.*` | Emotional engagement (+ attention) |
+| 4 | **Plot dynamics and attentional pull** | **BookNLP** events + `langextract` | Eventfulness; conflict intensity; tension/suspense; changes in stakes; scene progression. | `plot_dynamics.*` | Attention |
+| 5 | **Narrative coherence** | **BookNLP coref** + `langextract` | Causal + motivational coherence; temporal/spatial continuity; world-rule consistency; referential continuity; identified gaps (evidence spans). | `narrative_coherence.*` | Transportation; attention |
+| 6 | **Perceived-realism affordances** (text cues) | `langextract` (+ optional **Vera**) | Local event/reaction plausibility cues; psychologically understandable motivation; recognisable human conflicts; consistency evidence from family #5. | `realism_affordances.*` | Transportation; emotional engagement |
+| 7 | **Moral framing + MFT** (separate from SWAS) | **`langextract`** with Hobson-style staged prompts | Multiple candidate propositions with `char_interval`; text-level foundation profile; moral explicitness; ambiguity; source passages. | `moral_framing.*` | Moral uptake (not SWAS) |
+
+### Character representation (shared with reader profiles)
+
+The evidence-backed character Pseudo-Big Five is produced by SentiArt seed-word
+projection with an LLM fallback that returns supporting passages:
+
+| Component | Primary tagger | Operationalization | Output fields |
+|---|---|---|---|
+| **Character Pseudo-Big Five** (Jacobs 2019) | **SentiArt** seed-word projection; LLM fallback | Per-character 1-7 scores with evidence; `emotional_stability` exposed (SentiArt neuroticism reversed at the boundary). | `characters[*].pseudo_big5.{openness,…,emotional_stability}.{score, evidence}` |
+| **Character goals / values / tendencies** | `langextract` | Inferred from behaviour, speech, decisions, narratorial description. | `characters[*].{primary_goal, secondary_goals, values, emotional_tendencies}` |
+
+The same compact trait space is used for reader profiles, giving a transparent,
+experimentally controllable estimate of reader–character similarity (see
+[`09-reader-trait-schema.md`](09-reader-trait-schema.md)). Because these scores
+are inferred rather than obtained through validated self-report, they are
+**Pseudo**-Big Five and supported by textual evidence. Their role is not to
+determine identification automatically, but to provide a structural predictor of
+perceived similarity, character alignment, emotional engagement, and moral
+uptake.
+
+### Technical diagnostics and metadata
+
+- **Diagnostics** (`diagnostics.*`): coref stability, NLI contradiction density,
+  dialogue share. Reviewed in context; the DeBERTa-v3-MNLI check remains an
+  optional flagging mechanism, since NLI can mislabel temporal change,
+  hypotheticals, multiple perspectives, or unreliable narration.
+- **Metadata** (`metadata.*`): fiction/nonfiction status, historical period,
+  declared basis in true events. Presence of real people/places does **not**
+  establish factuality, so there is no `factuality` feature.
+- **Removed as core features**: Cho five-dimension verisimilitude,
+  `identifiable_character_density`, WikiData factuality, genre-corpus typicality,
+  named-place density, and a general automatic `realism` score. Perceived realism
+  is returned as a reader judgment at Layer 2.
+
+### Feature-to-SWAS validation hypotheses
+
+```text
+narrative_form (character access) → emotional engagement → character alignment → transportation / moral uptake
+imagery_affordances               → mental imagery       → transportation
+plot_dynamics                     → attention            → transportation
+narrative_coherence + realism     → transportation
+affective_dynamics                → emotional engagement (+ attention)
+moral_framing + absorption + alignment → moral uptake → transfer to new dilemmas
+```
+
+### Optional HF enrichments (secondary signals)
+
+The following models can augment Layer-1 features, but do not replace the
+primary taggers above:
+
+- **`Mitchins/deberta-v3-s-plot-arc-classifier`** (4-class arc type) —
+  enriches character-level arc structure for families #3 and #6, especially
+  when converting extracted character evidence into compact arc labels.
+- **`Mitchins/deberta-v3-xs-plot-arc-classifier`** (binary arc strength) —
+  optional fast pre-filter for character candidates before deeper extraction.
+- **`Mitchins/literary-tone-classifier-v0.1`** (5-tone profile) — optional
+  categorical emotional-style layer that complements SentiArt's continuous
+  valence/arousal/EP signals in family #7.
+- **`Mitchins/deberta-literary-sophistication-xs`** (style sophistication) —
+  Year-1+ style/foregrounding proxy; not required for the prototype.
+
+Integration guardrails:
+
+- Treat HF model-card metrics as self-reported until local validation on the
+  prototype texts and a small manually checked sample.
+- Pin exact model revisions in `provenance.tool_versions` before reporting
+  reproducible experiments.
+- Keep these outputs as optional fields or diagnostic features until they show
+  incremental value over existing Layer-1 signals.
 
 ## Why `langextract` rather than hand-rolled LLM calls
 
@@ -54,29 +134,38 @@ links and pinned versions.
 
 ## Modules
 
-| Module | File | Status |
-|--------|------|--------|
-| Schema | `narrative/schema.py` | placeholder |
-| Characters / POV (BookNLP wrapper) | `narrative/characters.py` | placeholder |
-| Sentiment / aesthetics (SentiArt) | `narrative/sentiment.py` | placeholder |
-| Discourse (`langextract` scenes/POV/traits) | `narrative/discourse.py` | placeholder |
-| Story-world (concreteness + supersense) | `narrative/story_world.py` | placeholder |
-| Moral extraction (`langextract` + Hobson) | `narrative/moral_extraction.py` | placeholder |
-| Verisimilitude (Vera + NLI) | `narrative/verisimilitude.py` | not yet stubbed |
-| Orchestration | `narrative/pipeline.py` | placeholder |
+| Module | File | Produces | Status |
+|--------|------|----------|--------|
+| Schema | `narrative/schema.py` | all families | placeholder |
+| Narrative form + characters (BookNLP wrapper) | `narrative/characters.py` | `narrative_form`, `characters[*]` | placeholder |
+| Sentiment / aesthetics (SentiArt) | `narrative/sentiment.py` | `affective_dynamics`, character Pseudo-Big5 | placeholder |
+| Imagery + affective dynamics | `narrative/story_world.py` | `imagery_affordances`, `affective_dynamics` | placeholder |
+| Plot dynamics + coherence (`langextract`) | `narrative/discourse.py` | `plot_dynamics`, `narrative_coherence` | placeholder |
+| Moral framing (`langextract` + Hobson) | `narrative/moral_extraction.py` | `moral_framing` | placeholder |
+| Realism / coherence diagnostics (optional Vera + NLI) | `narrative/verisimilitude.py` | `realism_affordances`, `diagnostics` | not yet stubbed |
+| Orchestration | `narrative/pipeline.py` | `NarrativeFeatures` | placeholder |
 
 ## Validation strategy
 
-- **Manual sample**: hand-annotate a handful of features on the two
-  prototype texts; compare against pipeline outputs.
+- **Manual sample**: hand-annotate a handful of features (focalization,
+  eventfulness, one candidate moral) on the two prototype texts; compare
+  against pipeline outputs.
 - **Inter-prompt agreement**: run moral extraction at two temperatures /
   two prompt variants; report agreement.
-- **Theory checks**: the fairy tale should score lower
-  plausibility/factuality and higher story-world distance than the
-  realistic short story.
+- **Theory checks**: the fairy tale should score lower on realism
+  affordances and differ in affective/plot dynamics from the realistic
+  short story.
+- **Controlled textual variants** (stronger than cross-story correlations):
+  selectively remove interior access, sensory detail, emotional language,
+  causal links, or plausible motivation while preserving plot and moral, and
+  check whether the corresponding reader-agent score moves in the expected
+  direction.
+- **External comparison** (not a gold standard): the **AbsORB corpus** of
+  reader reviews annotated with the four SWAS dimensions can be used to
+  compare the language of agent reflections with human absorption reports.
 - **Optional cross-check** (Year 1+): run [`andyreagan/core-stories`](https://github.com/andyreagan/core-stories)
   on the two prototype texts and compare its emotional-arc decomposition
-  against our SentiArt `aap_arc`.
+  against our SentiArt `affective_dynamics.emotion_potential_arc`.
 
 ## Year 1+ extensions (deliberately out of scope for the prototype)
 
@@ -100,9 +189,10 @@ links and pinned versions.
 ## Open questions
 
 - _Where do we draw the line between story-intrinsic and reader-relative
-  features?_ Reader-similarity is computed only at Layer-2 read-time.
+  features?_ Reader-similarity is computed only at Layer-2 read-time from the
+  shared Pseudo-Big Five space.
 - _Should the pipeline emit passage-level features for downstream
   attention modeling, or only story-level?_
 - _Do we fold the BookNLP supersense distribution into
-  `story_world.sensory_density` directly, or keep it as a separate
+  `imagery_affordances.sensory_detail` directly, or keep it as a separate
   `supersense_distribution` field?_

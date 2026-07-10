@@ -62,6 +62,22 @@ records the *current pinned versions* used by the prototype.
   used for typicality (k-NN distance to per-genre reference corpus) and
   for Layer 3 justification-similarity.
 
+- **Candidate HF classifiers (optional enrichers, not primary taggers)** —
+  task-specific narrative classifiers that can be added as secondary
+  signals after local validation on the prototype texts:
+  - `Mitchins/deberta-v3-s-plot-arc-classifier` (4-class arc type:
+    `NONE/INTERNAL/EXTERNAL/BOTH`) for character-arc enrichment in
+    feature families #3 and #6.
+  - `Mitchins/deberta-v3-xs-plot-arc-classifier` (binary `WEAK/STRONG`)
+    as a lightweight gating model for "arc-present" character candidates.
+  - `Mitchins/literary-tone-classifier-v0.1` (5-tone distribution) for
+    supplementary emotional-style tags alongside SentiArt in family #7.
+  - `Mitchins/deberta-literary-sophistication-xs` (binary style
+    sophistication) as a Year-1+ proxy for foregrounding/style complexity.
+  - Integration policy: treat model-card numbers as self-reported until
+    validated in our setup; pin exact HF revision hashes in
+    `provenance.tool_versions` once wired.
+
 - **Brysbaert et al. (2014) concreteness ratings** — 40k English-word
   concreteness norms (CSV). Used for the concreteness sub-component of
   family #5.
@@ -173,10 +189,6 @@ records the *current pinned versions* used by the prototype.
 
 ### Narrative persuasion and individual differences
 
-(See the local literature synthesis at
-[`references/core-narrative-transportation-persuasion-phd.pdf`](references/core-narrative-transportation-persuasion-phd.pdf)
-— gitignored, not on GitHub. Key papers below.)
-
 - Green & Brock (2000) — narrative transportation and persuasion.
 - Slater & Rouner (2002) — entertainment-education and reduced
   counterarguing.
@@ -224,11 +236,34 @@ records the *current pinned versions* used by the prototype.
 BibTeX for all of the above lives in `references.bib`. Always cite the
 exact version / commit when using a tool from a public repo.
 
+## D. External acquisition checklist
+
+- [ ] **Pin external tool/model revisions** in docs + code provenance:
+  - [ ] BookNLP commit hash.
+  - [ ] SentiArt commit hash.
+  - [ ] Vera model revision hash.
+  - [ ] `microsoft/deberta-v3-large-mnli` revision hash.
+  - [ ] `sentence-transformers/all-MiniLM-L6-v2` revision hash.
+  - [ ] Optional Mitchins model revision hashes (if enabled).
+- [x] **Fetch external corpora** into `data/external/` (manifest:
+  `data/external/fetch_manifest.json`, fetched 2026-05-18):
+  - [x] `thu-coai/MoralStory` → `fb6f2f89b464c9dbb70f614b16512c2ea0cb8e86`
+    (`data/external/moralstory`).
+  - [x] `demelin/moral_stories` → `76ec822f267a621eb7e7420e78c8199ada8df5bc`
+    (`data/external/moral_stories`).
+  - [x] `davidghobson1/llm-story-morals` → `d05e6618408fe83b7b164b21bcd56a1415717bc7`
+    (`data/external/llm_story_morals`).
+- [ ] **Select and register prototype texts**:
+  - [ ] Replace `TBD_fairy_tale` in `configs/narrative_corpus.yaml`.
+  - [ ] Replace `TBD_realistic_short_story` in `configs/narrative_corpus.yaml`.
+  - [ ] Replace `TBD_factual_prose` (negative control) with sourced text + license.
+- [x] **Script scaffold created**:
+  - [x] `scripts/fetch_external_data.py` with deterministic dataset registry,
+    dry-run mode, and manifest output for reproducible fetches.
+
 ## Open questions
 
 - _Which fastText VSM size for SentiArt?_ `cc.en.300.bin` is ~4.5 GB.
   We may prefer a smaller `wiki.en.bin` or a domain-trained VSM trained
   on our two prototype texts (Jacobs 2019's approach for Harry Potter).
   Decide when the sentiment module is wired.
-- _Do we need a dedicated audio-narrative tool family?_ Not for the
-  prototype.

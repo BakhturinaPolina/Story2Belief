@@ -7,13 +7,14 @@ with a versioned id, allowing later stages to inspect earlier ones.
 
 from __future__ import annotations
 
-from story2belief.narrative.schema import MoralLayer
+from story2belief.narrative.schema import MoralFraming
 
 
-def extract_morals(text: str) -> MoralLayer:
-    """Return one or more candidate moral propositions for a text.
+def extract_morals(text: str) -> MoralFraming:
+    """Return the moral-framing features for a text.
 
-    Allows multiple candidates with confidence + ambiguity, rather than
-    forcing a single canonical moral.
+    Allows multiple candidate propositions with confidence + ambiguity, rather
+    than forcing a single canonical moral, plus a text-level foundation profile,
+    moral explicitness, and supporting source passages.
     """
     raise NotImplementedError("moral_extraction.extract_morals is a stub.")

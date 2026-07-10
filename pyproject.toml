@@ -71,6 +71,11 @@ viz = [
     "plotly>=5.20",
 ]
 
+# Exposé workspace scripts (expose/scripts/*.py).
+expose = [
+    "python-docx>=1.1",
+]
+
 # Developer tooling.
 dev = [
     "pytest>=8.0",
@@ -79,6 +84,7 @@ dev = [
     "mypy>=1.10",
     "ipykernel>=6.29",
     "jupyterlab>=4.1",
+    "python-docx>=1.1",
 ]
 
 # Top-level CLIs live in scripts/ and are invoked via the Makefile or

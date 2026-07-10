@@ -1,157 +1,223 @@
 # 08 — Narrative feature schema
 
 The canonical schema lives in `src/story2belief/narrative/schema.py`. This
-document mirrors it in JSON-shape form so it can be cited from prompts and
+document mirrors it in JSON/YAML-shape form so it can be cited from prompts and
 from external tools.
+
+## Central distinction
+
+> **Text features are potential antecedents of reading experience; SWAS
+> dimensions are reader-response outcomes.**
+
+The narrative schema therefore holds **six absorption-relevant text-feature
+families** plus a separate **moral-framing family**. Reader-relative constructs
+(sympathy, empathy, perceived similarity, character alignment) do **not** live
+here; they are returned at Layer 2 on `ReadingResponse` (see
+[`09-reader-trait-schema.md`](09-reader-trait-schema.md)). The feature-to-SWAS
+links are **validation hypotheses**, not predetermined scoring rules.
 
 ## Top-level shape
 
-```json
-{
-  "text_id": "string",
-  "title": "string",
-  "genre": "fairy_tale | realistic | …",
-  "language": "string",
-  "character": {
-    "count": 0,
-    "protagonist": "string",
-    "pov_type": "first_person | close_third | omniscient | multi_perspective",
-    "pov_confidence": 0.0,
-    "dialogue_share": 0.0,
-    "identifiability": 0.0,
-    "salience": { "<character_name>": 0.0 },
-    "affect_map": {
-      "<character_name>": {
-        "sympathy": 0.0,
-        "compassion": 0.0,
-        "empathy": 0.0,
-        "perspective_taking": 0.0,
-        "valence": 0.0,
-        "valence_percentile": 0.0,
-        "arousal_percentile": 0.0,
-        "ep_percentile": 0.0
-      }
-    },
-    "pseudo_big5": {
-      "<character_name>": [0.0, 0.0, 0.0, 0.0, 0.0]
-    },
-    "pseudo_big5_method": {
-      "<character_name>": "sentiart | llm_fallback"
-    }
-  },
-  "event": {
-    "eventfulness": 0.0,
-    "conflict_density": 0.0,
-    "causal_clarity": 0.0,
-    "temporal_linearity": 0.0,
-    "narrative_distance": 0.0,
-    "realism": 0.0,
-    "plausibility": 0.0,
-    "typicality": 0.0,
-    "factuality": 0.0,
-    "consistency": 0.0,
-    "perceptual_quality": 0.0,
-    "coref_stability": 0.0,
-    "contradiction_density": 0.0
-  },
-  "story_world": {
-    "concreteness": 0.0,
-    "sensory_density": 0.0,
-    "named_place_density": 0.0,
-    "world_proximity": 0.0,
-    "imagery_passages": 0,
-    "aap_mean": 0.0,
-    "aap_arc": [],
-    "emo_peaks": 0
-  },
-  "moral": {
-    "propositions": [
-      {
-        "text": "string",
-        "foundations": {
-          "care_harm": 0.0,
-          "fairness_cheating": 0.0,
-          "loyalty_betrayal": 0.0,
-          "authority_subversion": 0.0,
-          "sanctity_degradation": 0.0
-        },
-        "confidence": 0.0,
-        "ambiguity": 0.0,
-        "char_interval": [0, 0]
-      }
-    ],
-    "behavioral_lessons": ["string"]
-  },
-  "provenance": {
-    "prompt_versions": { "moral_extraction": "v0" },
-    "tool_versions": {
-      "booknlp": "x.y.z",
-      "langextract": "x.y.z",
-      "sentiart_commit": "abcdef0",
-      "vera_model": "liujch1998/vera",
-      "nli_model": "microsoft/deberta-v3-large-mnli",
-      "fasttext_vsm": "cc.en.300"
-    },
-    "model_id": "string",
-    "git_sha": "string",
-    "created_at": "ISO-8601 timestamp"
-  }
-}
+```yaml
+text_id: string
+title: string
+genre: "fairy_tale | realistic | …"
+language: string
+
+# 1. Narrative perspective and character access
+narrative_form:
+  focalization: "first_person | close_third | omniscient | multi_perspective | external"
+  focalizing_character: string
+  interiority_access: 0.0        # 0-1
+  protagonist_salience: 0.0      # 0-1
+  goal_clarity: 0.0              # 0-1
+  focalization_confidence: 0.0   # 0-1
+
+# 2. Imagery affordances
+imagery_affordances:
+  lexical_concreteness: 0.0      # 0-1
+  sensory_detail: 0.0            # 0-1
+  setting_specificity: 0.0       # 0-1
+  imageable_action: 0.0          # 0-1
+  evidence_passages: [string]
+
+# 3. Affective dynamics
+affective_dynamics:
+  valence_arc: [0.0]             # per-scene, scene order
+  emotion_potential_arc: [0.0]   # per-scene, scene order
+  emotional_peaks: 0             # count
+  character_emotion_links:
+    - character: string
+      emotion: string
+      intensity: 0.0             # 0-1
+
+# 4. Plot dynamics and attentional pull
+plot_dynamics:
+  eventfulness: 0.0              # 0-1
+  conflict_intensity: 0.0        # 0-1
+  tension: 0.0                   # 0-1
+  changes_in_stakes: 0.0         # 0-1
+  scene_progression: 0.0         # 0-1
+
+# 5. Narrative coherence
+narrative_coherence:
+  causal_coherence: 0.0          # 0-1
+  motivation_consistency: 0.0    # 0-1
+  temporal_spatial_continuity: 0.0
+  world_rule_consistency: 0.0
+  referential_continuity: 0.0
+  identified_gaps: [string]      # evidence spans
+
+# 6. Perceived-realism affordances (text-side cues only)
+realism_affordances:
+  event_plausibility_cues: 0.0
+  psychological_plausibility_cues: 0.0
+  experiential_recognisability_cues: 0.0
+  consistency_evidence: [string]
+
+# 7. Moral framing and propositions (separate from SWAS)
+moral_framing:
+  propositions:
+    - text: string
+      foundations:
+        care_harm: 0.0
+        fairness_cheating: 0.0
+        loyalty_betrayal: 0.0
+        authority_subversion: 0.0
+        sanctity_degradation: 0.0
+      confidence: 0.0
+      ambiguity: 0.0
+      char_interval: [0, 0]
+  foundation_profile:
+    care_harm: 0.0
+    fairness_cheating: 0.0
+    loyalty_betrayal: 0.0
+    authority_subversion: 0.0
+    sanctity_degradation: 0.0
+  explicitness: 0.0              # 0-1 (varied in Experiment I)
+  ambiguity: 0.0                 # 0-1
+  source_passages: [string]
+
+# Evidence-backed character representation
+characters:
+  - name: string
+    salience: 0.0                # 0-1
+    pseudo_big5:
+      openness:            { score: 4.0, evidence: [string] }   # 1-7
+      conscientiousness:   { score: 4.0, evidence: [string] }
+      extraversion:        { score: 4.0, evidence: [string] }
+      agreeableness:       { score: 4.0, evidence: [string] }
+      emotional_stability: { score: 4.0, evidence: [string] }
+    primary_goal: string
+    secondary_goals: [string]
+    values: [string]
+    emotional_tendencies: [string]
+
+# Technical diagnostics (reviewed in context, not central features)
+diagnostics:
+  coref_stability: 0.0           # 0-1
+  contradiction_density: 0.0     # per 100 sentence pairs
+  dialogue_share: 0.0            # 0-1
+
+# Bibliographic metadata (not features)
+metadata:
+  fiction_status: "fiction | nonfiction | based_on_true_events"
+  historical_period: string
+  declared_true_events: false
+
+provenance:
+  prompt_versions: { moral_extraction: "v0" }
+  tool_versions:
+    booknlp: "x.y.z"
+    langextract: "x.y.z"
+    sentiart_commit: "abcdef0"
+    nli_model: "microsoft/deberta-v3-large-mnli"
+    fasttext_vsm: "cc.en.300"
+  model_id: string
+  git_sha: string
+  created_at: "ISO-8601 timestamp"
 ```
 
 ## Notes on field semantics
 
-- All `[0.0–1.0]` fields are normalized 0-to-1; all `[0–10]` fields are
-  rounded 0-to-10 ratings; percentile fields are 0-to-100. The schema
-  enforces ranges.
-- `affect_map` keys are character names; values use the distinct relational
-  constructs from [`17-glossary.md`](17-glossary.md). The three percentile
-  fields (`valence_percentile`, `arousal_percentile`, `ep_percentile`) are
-  Jacobs (2019) *emotional figure profile* values: each character's
-  position within the within-text distribution of characters.
-- `pseudo_big5[name]` is a 5-tuple `(Openness, Conscientiousness,
-  Extraversion, Agreeableness, Neuroticism)` ∈ [0, 10]⁵, produced by
-  SentiArt's seed-word projection (Jacobs 2019 §"Pseudo-Big 5") or by an
-  LLM fallback when SentiArt token coverage for the character is too thin.
-  `pseudo_big5_method` records which path was taken. This is **not** a
-  validated personality measurement; it is an interpretable computational
-  proxy that drives reader↔character similarity matching at read-time.
-- `event.plausibility` is the Vera (`liujch1998/vera`) commonsense-
-  plausibility score aggregated over events extracted by BookNLP +
-  `langextract`. `event.typicality` is one minus the mean
-  sentence-embedding distance to a small genre reference corpus.
-  `event.factuality` is the fraction of BookNLP-extracted entities that
-  resolve to WikiData. `event.consistency` is cross-linked to
-  `event.coref_stability` and `event.contradiction_density`.
-- `event.coref_stability` ∈ [0, 1] is the BookNLP cluster-mention
-  consistency. `event.contradiction_density` is the count of sentence-pair
-  contradictions (DeBERTa-v3-MNLI, `P(contradiction) > 0.7`) per 100
-  sentence pairs in a sliding window.
-- `story_world.aap_arc` is a list of per-scene Emotion-Potential
-  percentiles in scene order; `story_world.aap_mean` is the story-level
-  mean; `story_world.emo_peaks` is the count of scenes with EP z-score
-  > 2. Provenance: SentiArt over a per-text fastText VSM (`cc.en.300`).
-- `moral.propositions` is a list — we deliberately allow multiple
-  candidate morals with confidence and ambiguity, instead of forcing one
-  canonical moral. Each proposition carries a `char_interval` pointing
-  into the source text (provided by `langextract`); Layer 3 can compute
-  justification-embedding similarity against the *grounded supporting
-  passage* rather than the whole story.
-- `provenance` is required for every record; it is what makes the output
-  reproducible. `tool_versions` records the exact tagger versions so we
-  can compare runs across BookNLP / Vera / NLI model upgrades.
+- Affordance scores are normalized `[0.0–1.0]` floats. Character Pseudo-Big
+  Five trait scores are on a **1-7** scale (matching reader profiles), because
+  they share the common dispositional space used for similarity.
+- **`narrative_form`** replaces the old grammatical-POV-only view. Focalization
+  is analysed at scene level and combined with `interiority_access` and
+  `protagonist_salience`; the former `identifiable_character_density` measure is
+  removed because counting characters does not measure whether readers can
+  identify with them. Identification is a reader-response outcome.
+- **`characters[*].pseudo_big5`** is the **evidence-backed** operational
+  representation of a character's dispositions. Each dimension carries a 1-7
+  `score` and supporting `evidence` passages (behaviour, speech, decisions,
+  narratorial description). It is called *Pseudo*-Big Five because characters do
+  not complete a validated questionnaire. `emotional_stability` is the exposed
+  dimension (high = stable); internally SentiArt is coded for neuroticism and
+  reversed at the boundary. This vector is the common space in which reader and
+  character are compared (see
+  [`09-reader-trait-schema.md`](09-reader-trait-schema.md)); the computed
+  similarity is a **predictor**, not the identification score.
+- **`affective_dynamics`** preserves an affective trajectory (valence and
+  Emotion-Potential arcs, peaks, character-linked cues) rather than a single
+  mean. Provenance: SentiArt.
+- **`plot_dynamics`** and **`narrative_coherence`** are the split of the former
+  eventfulness / conflict / causal-clarity family: attentional affordances vs.
+  intelligibility. Causal clarity now sits under coherence, not attention.
+- **`realism_affordances`** holds only text-side cues. Perceived realism itself
+  (plausibility, experiential recognisability, narrative consistency) is a
+  reader judgment returned at Layer 2 on `ReadingResponse.perceived_realism`.
+- **`moral_framing`** is kept separate from the SWAS families. It is the target
+  of the moral-uptake and transfer stages, not an antecedent of one specific
+  SWAS dimension. `explicitness` is added because Experiment I varies it. The
+  former generic `behavioral_lessons` field is dropped as redundant with
+  candidate propositions.
+- **`diagnostics`** (coref stability, NLI contradiction density, dialogue
+  share) are technical checks, reviewed in context. NLI in particular can flag
+  temporal change, hypotheticals, multiple perspectives, or unreliable
+  narration as contradictions even in coherent narratives.
+- **`metadata`** stores fiction/nonfiction status, period, and declared basis in
+  true events. Presence of real people/places does not establish factuality, so
+  there is no `factuality` feature.
+
+## Removed relative to the previous schema
+
+| Removed | Where it went |
+|---|---|
+| `character.affect_map.{sympathy, compassion, empathy, perspective_taking}` | Reader response (`ReadingResponse`) |
+| `character.identifiability`, `identifiable_character_density` | Replaced by character access + reader-side alignment |
+| `event.{realism, plausibility, typicality, factuality, perceptual_quality}` (Cho 5-dim) | `realism_affordances` (text cues) + `PerceivedRealism` (reader judgment); factuality dropped |
+| `story_world.{named_place_density, world_proximity}` | Auxiliary / optional only; not core |
+| `event.{coref_stability, contradiction_density}` | `diagnostics` (technical) |
+| `moral.behavioral_lessons` | Folded into `moral_framing.propositions` |
+| `pseudo_big5` flat 5-tuple + `pseudo_big5_method` | Evidence-backed `characters[*].pseudo_big5` |
+
+## Feature-to-SWAS validation hypotheses
+
+These are hypotheses to be **tested**, not encoded into prompts:
+
+```text
+narrative_form (character access) → emotional engagement → character alignment
+imagery_affordances               → mental imagery       → transportation
+plot_dynamics                     → attention            → transportation
+narrative_coherence + realism     → transportation
+affective_dynamics                → emotional engagement (+ attention)
+moral_framing + absorption + alignment → moral uptake → transfer
+```
 
 ## Tool responsibilities per family
 
-See [`04-narrative-pipeline.md`](04-narrative-pipeline.md) for the full
-table mapping each feature family to its primary tagger. In brief:
+See [`04-narrative-pipeline.md`](04-narrative-pipeline.md) for the full table.
+In brief:
 
 - **BookNLP** — characters, coref, quotes, supersense, events.
-- **`langextract`** — morals, scenes, POV, traits, goals, causal links.
-- **SentiArt** — valence, arousal, EP arc, character emotional and
-  pseudo-Big5 profiles.
-- **Vera** + sentence embeddings + WikiData — verisimilitude sub-dims.
-- **DeBERTa-v3-MNLI** — within-text contradiction density.
+- **`langextract`** — focalization, interiority, goals, morals, causal/
+  motivational chains, evidence spans.
+- **SentiArt** — valence / arousal / Emotion-Potential arcs and character
+  Pseudo-Big Five (with an LLM fallback that returns evidence passages).
+- **Brysbaert concreteness norms** — lexical-concreteness baseline.
+- **DeBERTa-v3-MNLI** — optional contradiction-density diagnostic.
+- **Vera** — optional plausibility diagnostic for short event propositions.
 
 ## Worked example
 

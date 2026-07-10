@@ -3,91 +3,116 @@
 # All ranges are theory-constrained but synthetic; they do not claim to
 # match any real population. See docs/09-reader-trait-schema.md.
 #
-# Trait set distilled from van Laer et al. (2014) meta-analytic
-# values, Mazzocco et al. (2010), Appel & Richter (2010), Zwarun & Hall
-# (2012), Thompson et al. (2018), and Cohen et al. (2018).
+# Three roles are kept distinct (mirrors readers/profile.py):
+#   - narrative_susceptibility: how the agent responds to narratives.
+#   - pseudo_big_five: common dispositional space shared with characters.
+#   - contextual_variables: familiarity + baseline moral profile.
+#
+# Scale: 1-7 for all scalar traits (Likert-style). Reader values are
+# ASSIGNED EXPERIMENTALLY; character values are inferred from the text.
+#
+# Trait set distilled from van Laer et al. (2014) meta-analytic values,
+# Mazzocco et al. (2010), Appel & Richter (2010), Zwarun & Hall (2012),
+# Thompson et al. (2018), and Cohen et al. (2018).
 
 defaults:
   distribution: truncated_normal
-  range: [0.0, 10.0]
+  range: [1.0, 7.0]
 
-traits:
+narrative_susceptibility:
   transportability:
-    mean: 5.5
-    sd: 1.8
+    mean: 4.0
+    sd: 1.2
   empathy:
-    mean: 5.5
-    sd: 1.8
-  need_for_affect:
-    mean: 5.0
-    sd: 1.5
+    mean: 4.0
+    sd: 1.2
   need_for_cognition:
-    mean: 5.5
-    sd: 1.5
-  sensation_seeking:
-    mean: 5.0
-    sd: 1.8
-  prior_familiarity:
-    # Renamed from `theme_relevance` to match the meta-analysis
-    # vocabulary (Green 2004; van Laer et al. 2014).
-    mean: 5.0
-    sd: 2.0
-  reading_exposure:
-    mean: 5.0
-    sd: 2.0
-  source_memory_decay:
-    range: [0.0, 1.0]
-    mean: 0.3
-    sd: 0.15
+    mean: 4.0
+    sd: 1.0
+  need_for_affect:
+    mean: 4.0
+    sd: 1.0
 
-baseline_moral_foundation_scores:
-  care_harm:
-    mean: 6.0
-    sd: 1.5
-  fairness_cheating:
-    mean: 6.0
-    sd: 1.5
-  loyalty_betrayal:
-    mean: 5.0
-    sd: 2.0
-  authority_subversion:
-    mean: 4.5
-    sd: 2.0
-  sanctity_degradation:
-    mean: 4.5
-    sd: 2.0
-
-# Pseudo-Big5 (O, C, E, A, N) for reader-character similarity matching.
-# Sampled INDEPENDENTLY of the other traits for the prototype to avoid
-# collinearity at small N. See docs/09-reader-trait-schema.md for the
-# rationale; this is not a validated personality measurement.
-pseudo_big5:
+# Pseudo-Big Five (O, C, E, A, Emotional stability) — the common
+# dispositional space compared against character pseudo_big5 via a
+# normalised weighted Manhattan distance (see readers/similarity.py).
+# `emotional_stability` is the exposed dimension (high = stable); the
+# internal SentiArt coding is neuroticism, reversed at the boundary.
+# NOT a validated personality measurement. See docs/09-reader-trait-schema.md.
+pseudo_big_five:
   openness:
-    mean: 5.5
-    sd: 1.8
+    mean: 4.0
+    sd: 1.2
   conscientiousness:
-    mean: 5.5
-    sd: 1.8
+    mean: 4.0
+    sd: 1.2
   extraversion:
-    mean: 5.5
-    sd: 1.8
+    mean: 4.0
+    sd: 1.2
   agreeableness:
-    mean: 5.5
-    sd: 1.8
-  neuroticism:
-    mean: 5.5
-    sd: 1.8
+    mean: 4.0
+    sd: 1.2
+  emotional_stability:
+    mean: 4.0
+    sd: 1.2
 
-# Force-include extreme contrast pairs so trait-driven differences are
-# visible at small N.
+contextual_variables:
+  genre_familiarity:
+    # Split from the former `prior_familiarity` (Green 2004;
+    # van Laer et al. 2014).
+    mean: 4.0
+    sd: 1.3
+  topic_familiarity:
+    mean: 4.0
+    sd: 1.3
+  baseline_moral_profile:
+    care_harm:
+      mean: 5.0
+      sd: 1.0
+    fairness_cheating:
+      mean: 5.0
+      sd: 1.0
+    loyalty_betrayal:
+      mean: 4.0
+      sd: 1.3
+    authority_subversion:
+      mean: 3.5
+      sd: 1.3
+    sanctity_degradation:
+      mean: 3.5
+      sd: 1.3
+  # Optional; retained for later factorial designs. Set enabled: false
+  # to leave these null on the sampled ReaderProfile.
+  optional:
+    enabled: false
+    sensation_seeking:
+      mean: 4.0
+      sd: 1.2
+    reading_exposure:
+      mean: 4.0
+      sd: 1.3
+
+# Sleeper-effect parameter (Year 1). Range differs from the 1-7 traits.
+source_memory_decay:
+  range: [0.0, 1.0]
+  mean: 0.3
+  sd: 0.15
+
+# Force-include contrast profiles so trait- and similarity-driven
+# differences are visible at small N. The first block varies single
+# susceptibility/dispositional traits; the second forces matched vs.
+# mismatched reader-character Pseudo-Big Five pairs.
 contrast_pairs:
   - high_transport_high_empathy
   - low_transport_low_empathy
   - high_nfc_low_nfa
   - low_nfc_high_nfa
-  # NEW: contrast pairs for the two added traits with strongest
-  # meta-analytic backing (Thompson et al. 2018; van Laer et al. 2014).
-  - high_sensation_seeking_low_empathy
-  - low_sensation_seeking_high_empathy
-  - high_prior_familiarity_low_realism_genre
-  - low_prior_familiarity_high_realism_genre
+  - high_openness
+  - low_openness
+  - high_agreeableness
+  - low_agreeableness
+  - high_emotional_stability
+  - low_emotional_stability
+  # Structural similarity contrasts (require a target character vector).
+  - reader_similar_to_protagonist
+  - reader_dissimilar_to_protagonist
