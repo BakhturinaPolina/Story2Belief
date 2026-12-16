@@ -32,17 +32,34 @@ Before the experiment, researchers use the validated interpretations to select d
 
 ```mermaid
 flowchart TD
-    P["Reader profile and prior beliefs"] --> A["Before reading · Dilemma A"]
-    A --> R["Read the story"]
-    R --> I["Report engagement and interpretation"]
-    I --> B["Immediately after reading · Dilemma B"]
-    B --> M["Vary access to story information"]
-    M --> C["Delayed test · Dilemma C"]
+    T["Same literary text"] --> A1
+    T --> B2
+    subgraph A["A · Narrative Analysis Pipeline"]
+        A1["Identify perspective, tone and moral conflict"]
+        A2["Ground alternative moral readings in the text"]
+        A3["Human readers assess each interpretation"]
+        A1 --> A2 --> A3
+    end
+    subgraph B["B · AI Reader Simulation"]
+        B1["Assign traits and prior beliefs to an LLM agent"]
+        B2["The agent reads the story and reflects on it"]
+        B3["The agent reports engagement and its interpretation"]
+        B1 --> B2 --> B3
+    end
+    subgraph C["C · Moral Transfer Bridge"]
+        C1["Test the same moral conflict in new situations"]
+        C2["Compare judgements before and immediately after reading"]
+        C3["Vary story access and test again on a new dilemma"]
+        C4["Does reasoning shift towards a supported interpretation?"]
+        C1 --> C2 --> C3 --> C4
+    end
+    A3 -->|Reference interpretations| C1
+    B3 -->|Agent’s own interpretation| C1
 ```
 
-**What changes across A, B and C?** Each time, the agent chooses an action, rates its confidence and explains its choice. The study tests whether its judgement and reasoning move towards or away from each supported interpretation.
+**What changes across the three assessments?** Each time, the agent chooses an action, rates its confidence and explains its choice. The study tests whether its judgement and reasoning move towards or away from each supported interpretation.
 
-A, B and C illustrate one order of comparable items. Their assignment varies across agents. The delayed test allows access to the full story, only the agent’s earlier interpretation, or neither. Factual passages, no-story trials and unrelated dilemmas provide comparisons.
+Each assessment uses a different dilemma. Item order is counterbalanced across agents. The delayed test allows access to the full story, only the agent’s earlier interpretation, or neither. Factual passages, no-story trials and unrelated dilemmas provide comparisons.
 
 ## Current development status
 
