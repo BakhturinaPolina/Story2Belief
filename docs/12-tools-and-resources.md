@@ -1,12 +1,6 @@
 # 12 — Tools and resources
 
-A concise appendix of the open-source tools, datasets, and conceptual
-references used across the project. This file is also reusable for
-funding applications.
-
-The prototype targets **English texts only**. Tool versions / commits
-are pinned in `provenance.tool_versions` on every record; this file
-records the *current pinned versions* used by the prototype.
+Selected tools and resources for the planned English-language study. Inclusion here does not imply a completed integration.
 
 ## A. Computational tools and datasets
 
@@ -21,7 +15,7 @@ records the *current pinned versions* used by the prototype.
   Used for feature families #3, #4, #6 and as the entity provider for
   #1, #2, #8.
   Repo: <https://github.com/booknlp/booknlp> (915★, MIT).
-  Pinned commit: TBD on first wire-up.
+  Pinned commit: pending integration.
 
 - **`langextract`** — Python library from Google for LLM-driven
   structured extraction with **source grounding** (`char_interval` on
@@ -39,7 +33,7 @@ records the *current pinned versions* used by the prototype.
   pseudo-Big5 (Jacobs 2019 §"Pseudo-Big 5"). Used for families #5
   (concreteness contribution), #7, #8, #9.
   Repo: <https://github.com/matinho13/SentiArt>.
-  Pinned commit: TBD on first wire-up.
+  Pinned commit: pending integration.
   VSM: public fastText `cc.en.300.bin` (English-only prototype).
 
 ### Layer-1 supporting models
@@ -51,7 +45,7 @@ records the *current pinned versions* used by the prototype.
   plausibility sub-dimension of verisimilitude (#1).
   Repo: <https://github.com/liujch1998/vera>.
   HF model: `liujch1998/vera`.
-  Pinned model rev: TBD on first wire-up.
+  Pinned model rev: pending integration.
 
 - **`microsoft/deberta-v3-large-mnli`** — NLI classifier used for
   within-text contradiction density (#2). Sliding window over scene
@@ -148,8 +142,7 @@ records the *current pinned versions* used by the prototype.
 ### Tools evaluated and excluded from the prototype
 
 - **LIWC-22** (Pennebaker et al. 2022). Closed-source, paid (~US$90
-  academic licence), English-first. Local manual (gitignored):
-  [`references/liwc-22-manual.pdf`](references/liwc-22-manual.pdf).
+  academic licence), English-first.
   Categories we considered useful
   (Narrative Arc, Moralization, Perception subscales, Analytic /
   Clout / Authentic / Tone summary variables) are covered well enough
@@ -227,43 +220,7 @@ records the *current pinned versions* used by the prototype.
 
 - Brady, Crockett & Van Bavel (2020) — MAD model.
 - Kuran (1995) — preference falsification.
-- Alava (2025) — patriotic education in contemporary Russia.
 - Ge et al. (2024) — cultural variation in what people want from AI.
 - Guingrich & Graziano (2025) — chatbots as social companions.
 
-## C. Citations
-
-BibTeX for all of the above lives in `references.bib`. Always cite the
-exact version / commit when using a tool from a public repo.
-
-## D. External acquisition checklist
-
-- [ ] **Pin external tool/model revisions** in docs + code provenance:
-  - [ ] BookNLP commit hash.
-  - [ ] SentiArt commit hash.
-  - [ ] Vera model revision hash.
-  - [ ] `microsoft/deberta-v3-large-mnli` revision hash.
-  - [ ] `sentence-transformers/all-MiniLM-L6-v2` revision hash.
-  - [ ] Optional Mitchins model revision hashes (if enabled).
-- [x] **Fetch external corpora** into `data/external/` (manifest:
-  `data/external/fetch_manifest.json`, fetched 2026-05-18):
-  - [x] `thu-coai/MoralStory` → `fb6f2f89b464c9dbb70f614b16512c2ea0cb8e86`
-    (`data/external/moralstory`).
-  - [x] `demelin/moral_stories` → `76ec822f267a621eb7e7420e78c8199ada8df5bc`
-    (`data/external/moral_stories`).
-  - [x] `davidghobson1/llm-story-morals` → `d05e6618408fe83b7b164b21bcd56a1415717bc7`
-    (`data/external/llm_story_morals`).
-- [ ] **Select and register prototype texts**:
-  - [ ] Replace `TBD_fairy_tale` in `configs/narrative_corpus.yaml`.
-  - [ ] Replace `TBD_realistic_short_story` in `configs/narrative_corpus.yaml`.
-  - [ ] Replace `TBD_factual_prose` (negative control) with sourced text + license.
-- [x] **Script scaffold created**:
-  - [x] `scripts/fetch_external_data.py` with deterministic dataset registry,
-    dry-run mode, and manifest output for reproducible fetches.
-
-## Open questions
-
-- _Which fastText VSM size for SentiArt?_ `cc.en.300.bin` is ~4.5 GB.
-  We may prefer a smaller `wiki.en.bin` or a domain-trained VSM trained
-  on our two prototype texts (Jacobs 2019's approach for Harry Potter).
-  Decide when the sentiment module is wired.
+[Selected references](references.bib) · [Data sources](11-data-sources.md)

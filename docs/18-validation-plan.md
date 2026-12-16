@@ -1,53 +1,23 @@
-# 18 — Validation plan
+# Validation plan
 
-Validation happens at three levels.
+## Can people identify the features reliably?
 
-## A — Annotation level (Layer 1 sanity)
+Review candidate interpretations for all pilot works. For the larger corpus, select approximately 15–25 works and 150–250 scenes or passages in advance, stratified by period, form, length and canonical persistence. Examine additional difficult cases separately.
 
-- **Manual sample**: hand-annotate POV, eventfulness, realism, and one
-  candidate moral on the two prototype texts. Compare to pipeline output.
-- **Schema agreement**: rerun the moral-extraction prompt at two
-  temperatures or with two prompt variants. Report Krippendorff-style
-  agreement on candidate morals.
-- **Tool sanity**: BookNLP characters and salience match a quick manual
-  read. SentiArt sentiment trajectories make qualitative sense.
+At least two qualified annotators independently assess structured features. Estimate human agreement by feature before evaluating the model. Use agreement measures and F1 for categorical outputs, and weighted agreement or intraclass correlations for ordinal ratings.
 
-## B — Simulation level (Layer 2 internal coherence)
+## Which interpretations are supported?
 
-- **Trait → response correlations**. Higher-empathy agents should report
-  higher emotional engagement; higher-transportability agents should
-  report higher transportation. If they do not, something is wrong with
-  the prompt or the schema.
-- **Cross-text differences**. The fairy tale should produce higher
-  imagery and lower realism than the realistic short story, in
-  expectation, when the same agents read both.
-- **Stress tests**. Re-run the cohort with different seeds, model swaps,
-  and prompt-variant ablations; check that *patterns* are stable even
-  if exact numbers are not.
+Multiple independent readers trained in literature assess plausibility, textual evidence and normative direction. Retain defensible alternatives and report disagreement. Check foundation mappings separately, including liberty/oppression where relevant.
 
-## C — Theoretical level (full system)
+## Are the dilemmas comparable?
 
-- **Qualitative match to published findings**. The end-to-end model
-  should reproduce known regularities at the qualitative level:
-  - higher transportation → larger transfer (Green & Brock).
-  - high-NFC readers shift less under emotional appeals (Cacioppo &
-    Petty / NFA & NFC literature).
-  - non-narrative control produces smaller transfer than narrative
-    even with matched explicit content.
-- **Negative controls**. Differences between narrative and control
-  conditions are reported alongside main effects.
+Have human reviewers verify common moral conflicts, distinct surface details and comparable complexity and ambiguity. Check the direction associated with each choice. Pilot parallel items and counterbalance their order.
 
-## D — Reproducibility
+## Are agent responses stable and interpretable?
 
-Every artifact in `data/processed/` is paired with a `*.meta.json`
-(see [`30-data-conventions.mdc`](../.cursor/rules/30-data-conventions.mdc))
-recording config path, git SHA, prompt versions, model id, and seed.
-Re-running with the same seed and config must reproduce the artifact
-bit-for-bit (modulo LLM nondeterminism, which is suppressed by
-`temperature=0` for structured outputs).
+Check predicted relations between traits and reported reading responses. Compare narrative, factual and no-story conditions, then matched and unrelated dilemmas. Audit retrieved content for each access condition.
 
-## Open questions
+Repeat analyses across runs, prompt variants and selected LLMs. Record model versions, settings, prompts, item order and retrieval configuration. Repeated model agreement measures stability. Human annotations provide an independent reference for text analysis. Neither establishes that human readers change their beliefs in the same way.
 
-- _What is the minimum-viable validation report at the end of W12?_ A
-  short methods memo with: Layer-1 manual-vs-auto comparison table,
-  Layer-2 trait → SWAS correlation heatmap, Layer-3 transfer-delta plot.
+[Methods](13-methodology.md) · [Documentation](README.md)

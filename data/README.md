@@ -28,10 +28,9 @@ this folder besides `README.md` and `.gitkeep` markers should be committed.**
 {text_id}__{stage}__{version}.json
 ```
 
-See [`../.cursor/rules/30-data-conventions.mdc`](../.cursor/rules/30-data-conventions.mdc).
 
 ## Provenance
 
-Every artifact in `processed/` has a sibling `*.meta.json` with:
+Each planned artifact in `processed/` has a sibling `*.meta.json` with:
 `config_path`, `git_sha`, `prompt_versions`, `model_id`, `seed`,
 `created_at`.

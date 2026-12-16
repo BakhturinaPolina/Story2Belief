@@ -88,3 +88,13 @@ logs/
 *.bin
 *.safetensors
 models/
+
+# Local planning, grant drafts and exploratory work
+/.cursor/
+/AGENTS.md
+/docs/expos*/
+/docs/02-prototype*
+/docs/03-three*
+/notebooks/
+/experiments/
+/results/

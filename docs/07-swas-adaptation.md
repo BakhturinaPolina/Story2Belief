@@ -12,17 +12,12 @@ dimensions:
 Reference: Kuijpers et al. (2014), *Exploring absorbing reading
 experiences*, Scientific Study of Literature 4(1).
 [doi:10.1075/ssol.4.1.05kui](https://doi.org/10.1075/ssol.4.1.05kui).
-Project page: <https://www.moniekkuijpers.com/swas>. Local PDF (gitignored):
-[`references/kuijpers-2014-swas.pdf`](references/kuijpers-2014-swas.pdf).
+Project page: <https://www.moniekkuijpers.com/swas>.
 
 ## Operational instrument
 
 The canonical item list and metadata live in
 [`configs/instruments/swas.yaml`](../configs/instruments/swas.yaml).
-That file is the single source of truth — prompts and Python code load
-from it; this document only describes the adaptations applied on top of
-the original scale.
-
 The 18 items in the YAML are the final CFA solution from Kuijpers et
 al. (2014), Table 6: **5 Attention + 5 Transportation + 5 Emotional
 Engagement + 3 Mental Imagery**. We do **not** invent new items.
@@ -40,13 +35,7 @@ second-order models) across all 5 SWAS studies — is published on OSF:
 - Project: <https://osf.io/zf439/>
 - File: <https://osf.io/mhvtb/> — `SWAS dimensions script.R` (1,919 LOC)
 
-When we build the synthetic AI-reader cohort (20–50 agents), we will
-port this workflow to Python (`semopy` or `factor_analyzer`) and run
-it on the synthetic responses as a manipulation check. The expected
-result is *qualitatively* similar α / CFA fit to Kuijpers' human
-samples; **systematic divergence is itself a finding** (e.g., synthetic
-readers are too internally consistent → insufficient simulated
-variance).
+Synthetic rating patterns will be examined separately from the human scale validation. Repeated runs of a profile are dependent observations.
 
 ## Adaptation for AI readers
 
@@ -66,50 +55,8 @@ Likert version:
      confidence in the verbalized moral. Distinct from Layer-3
      dilemma-response confidence.
 
-## Conditioning by reader↔character similarity
+## Reader–character similarity
 
-The reading-loop step that produces the SWAS self-report passes a
-`{{ character_similarity_table }}` slot into the prompt: per-character
-cosine similarities between the reader's pseudo-Big5 and each major
-character's pseudo-Big5. This *informs* but does not *force* the
-character-alignment ratings. See [`05-reader-pipeline.md`](05-reader-pipeline.md)
-and [`09-reader-trait-schema.md`](09-reader-trait-schema.md).
+The prototype prompt includes a similarity score from 0 to 1 derived from normalised weighted Manhattan distance between trait profiles. This score is distinct from the alignment the agent reports. Test sensitivity to providing the score by withholding it in comparison runs.
 
-## Distinguishing relational constructs
-
-Per [`17-glossary.md`](17-glossary.md), we keep these separate (not all
-captured by SWAS):
-
-- perspective taking
-- sympathy
-- emotional connection
-- empathy
-- compassion
-- familiarity
-- positive / negative orientation toward specific characters
-
-Where helpful, we elicit these as fine-grained sub-fields on the
-character-alignment dict.
-
-## Implementation note
-
-`readers/swas.py` will:
-
-1. Load items from `configs/instruments/swas.yaml` (cached at process
-   start; never inlined into the prompt file).
-2. Build the prompt from `prompts/swas_self_report.prompt.md`, passing
-   the items list and the character-similarity table as template
-   variables.
-3. Call the LLM with `temperature=0` and JSON mode.
-4. Validate the response against a pydantic `SwasResponse` schema.
-5. Re-prompt once if validation fails before raising.
-
-## Open questions
-
-- _Should we elicit per-passage SWAS estimates (attention spike on the
-  vivid imagery scene), or only story-level?_
-- _Is "moral-uptake confidence" redundant with the confidence field on
-  the dilemma response in Layer 3?_ Likely no — one measures
-  comprehension, the other belief.
-- _When do we replicate the OSF α / CFA workflow on synthetic data?_
-  Tentatively, end of prototype Week 8 (after the cohort is sampled).
+[Reading procedure](05-reader-pipeline.md) · [Reader profiles](09-reader-trait-schema.md)

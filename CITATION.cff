@@ -5,14 +5,11 @@ type: software
 authors:
   - family-names: Bakhturina
     given-names: Polina
-repository-code: ""
-url: ""
+repository-code: "https://github.com/BakhturinaPolina/Story2Belief"
 abstract: >
-  Story2Belief is a research prototype for modeling narrative persuasion as a
-  three-layer pipeline: an LLM-based narrative-analysis pipeline producing
-  structured text features, a population of AI readers with heterogeneous
-  psychological profiles, and a moral-transfer bridge that measures pre/post
-  changes in responses to novel moral dilemmas.
+  Doctoral research on narrative persuasion using text analysis,
+  human annotation and LLM reader simulations. The project is developing
+  a protocol to assess moral reasoning across parallel dilemmas.
 keywords:
   - narrative persuasion
   - large language models
@@ -20,6 +17,5 @@ keywords:
   - moral foundations
   - story world absorption
   - computational narratology
-license: TBD
 version: 0.0.1
 date-released: "2026-05-16"

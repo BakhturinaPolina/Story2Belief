@@ -1,36 +1,14 @@
-# Story2Belief — prototype run config (3-month committee demo).
-#
-# 2 texts × ≤50 readers × 1 transfer task. See ADR
-# docs/decisions/0004-prototype-scope-2-texts-50-readers.md.
-
+# Planned study design. The experiment runner is under development.
 extends: default.yaml
-
-run:
-  id: prototype_v0
-  description: End-to-end demo across the three layers.
-
-narrative:
-  prompts:
-    narrative_feature_ordinal: narrative_feature_ordinal.v0
-  feature_sets:
-    narrative_discourse_table1: configs/narrative_discourse_features.yaml
-  annotation:
-    output_stage: narrative_feature_scores
-    output_version: v0
-
 corpus:
-  texts:
-    - TBD_fairy_tale
-    - TBD_realistic_short_story
-
+  pilot_target: 10
+  language: en
 cohort:
   size: 50
   seed: 42
   profiles_path: configs/reader_profiles.yaml
-
 bridge:
-  dilemma_corpus: moral_stories
-  pre_post_pairing: matched_foundation
-
-output:
-  path: results/prototype_v0
+  pre_post_pairing: counterbalanced_parallel_items
+  exposure: [story, factual, no_story]
+  moral_proximity: [matched, unrelated]
+  delayed_access: [full, interpretation_only, none]

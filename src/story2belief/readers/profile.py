@@ -135,7 +135,7 @@ class ReaderProfile:
         default_factory=ContextualVariables
     )
 
-    #: Sleeper-effect parameter, in [0, 1]. Year-1 use; kept for forward-compat.
+    #: Legacy field retained for compatibility. Delayed access is assigned per condition.
     source_memory_decay: float = 0.0
 
 

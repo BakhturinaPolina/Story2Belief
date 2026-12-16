@@ -45,7 +45,6 @@ reader_profile:
     sensation_seeking: 1-7 | null
     reading_exposure: 1-7 | null
 
-  source_memory_decay: 0-1          # sleeper-effect parameter (Year 1)
 ```
 
 ## Narrative-susceptibility traits
@@ -157,52 +156,4 @@ We deliberately do **not** model demographic similarity slots: Cohen et al.
 (2018) showed raw demographic match does not reliably increase identification or
 persuasion. Perceived similarity, captured at read-time, does.
 
-## Suggested exposé paragraphs
-
-**State of the art.** Individual differences are essential to narrative
-persuasion, but computational reader-agents cannot be assigned the full
-biographical and psychological complexity of human readers without making the
-simulation difficult to control and interpret. The project therefore uses
-compact, theory-anchored reader profiles. Traits directly related to narrative
-response — transportability, empathy, need for affect, and need for cognition —
-represent differences in susceptibility to absorption and persuasion. A
-secondary Pseudo-Big Five vector provides a common dispositional space for
-representing both readers and literary characters. This makes it possible to
-operationalise reader–character similarity without constructing elaborate
-free-form personas whose many uncontrolled details could influence model
-responses.
-
-**Methods.** Each reader-agent and major literary character is represented
-through a compact Pseudo-Big Five vector covering openness, conscientiousness,
-extraversion, agreeableness, and emotional stability. Reader values are assigned
-experimentally, whereas character values are inferred from behaviour, speech,
-decisions, and narratorial description, with supporting textual passages
-retained for validation. Distances between the two vectors provide a transparent
-measure of dispositional similarity. This measure is treated as a predictor
-rather than as identification itself: after reading, the agent separately
-reports perceived similarity and character alignment. The design therefore
-allows the project to test whether experimentally controlled reader–character
-similarity contributes to emotional engagement, transportation, and moral uptake
-while avoiding the instability of richly elaborated synthetic personas.
-
-## Encoding choice
-
-All scalar traits are **1–7 floats**. This is *theory-constrained synthetic
-initialization*: we do not claim to mirror a real population, only to
-demonstrate model tractability and causal structure.
-
-## Sampling
-
-`readers/cohort.py` samples from theory-constrained ranges and forces coverage
-of extreme and matched/mismatched contrasts so that trait- and similarity-driven
-differences are visible at small N (see `configs/reader_profiles.yaml`).
-
-## Open questions
-
-- _Should `baseline_moral_profile` be drawn jointly (clusters of liberal /
-  conservative profiles) or independently?_
-- _Which contrast pairs give the most informative small-N design — trait
-  extremes, or matched vs. mismatched reader–character similarity?_
-- _How do we represent the "Russian patriotic education" scenario for later
-  years — as a covariate, a bias on baseline foundations, or a separate context
-  object?_
+[Reading procedure](05-reader-pipeline.md) · [Documentation](README.md)

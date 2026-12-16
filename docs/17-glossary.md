@@ -36,26 +36,16 @@ a character or the story, not properties of the text alone.
   per character on the adapted SWAS self-report
   (`SwasResponse.character_alignment`).
 
-## Reader–character matching (prototype)
+## Reader–character matching
 
-- **Pseudo-Big5** — a five-dimensional computational proxy
-  `(Openness, Conscientiousness, Extraversion, Agreeableness,
-  Neuroticism)` ∈ [0, 10]⁵, inspired by Jacobs (2019) and the OCEAN
-  model but **not** a validated personality test. Characters: projected
-  from text via SentiArt seed words (`configs/instruments/sentiart_big5_seeds.yaml`)
-  or an LLM fallback (`character.pseudo_big5`). Readers: sampled
-  independently per cohort (`ReaderProfile.pseudo_big5`).
-- **Character similarity** — cosine similarity between a reader's
-  pseudo-Big5 and a character's pseudo-Big5, computed at read-time
-  (`SwasResponse.character_similarity`). Informs but does not force
-  character-alignment ratings in the SWAS prompt.
+- **Pseudo-Big Five** — openness, conscientiousness, extraversion, agreeableness and emotional stability, each on a 1–7 scale. Profiles are assigned to agents and estimated from textual evidence for characters.
+- **Structural similarity** — one minus normalised weighted Manhattan distance, ranging from 0 to 1. This is separate from perceived similarity and alignment.
 
 ## Narrative engagement constructs (SWAS-aligned)
 
 Source instrument: Kuijpers et al. (2014); operational items in
 [`configs/instruments/swas.yaml`](../configs/instruments/swas.yaml).
-Local PDF: [`references/kuijpers-2014-swas.pdf`](references/kuijpers-2014-swas.pdf)
-(gitignored).
+
 
 - **Story world absorption** — the experiential state the SWAS measures:
   focused attention on the alternate story world, with reduced awareness
@@ -116,11 +106,8 @@ Story-intrinsic measures on `NarrativeFeatures`. See the tool table in
   transportation.
 - **Sleeper effect** — delayed increase in persuasion after the message
   source is forgotten or discounted (Appel & Richter 2007).
-- **Source-memory decay** — agent parameter (`ReaderProfile.source_memory_decay`,
-  0–1) modelling weakening of memory for *where* a belief came from.
-- **Moral transfer** — dependent variable of Layer 3: change in moral
-  judgment on a *new* dilemma after narrative exposure (choice, confidence,
-  justification similarity to the story's moral).
+- **Delayed transfer** — comparison of responses under full, interpretation-only or no access to story information. An increase over time is not assumed.
+- **Moral transfer** — a shift in judgement and reasoning relative to a supported interpretation across parallel dilemmas, evaluated against controls.
 
 ## Instruments and configs (ours)
 
@@ -138,18 +125,4 @@ Story-intrinsic measures on `NarrativeFeatures`. See the tool table in
   (Concordia-style agent + adapted SWAS).
 - **Layer 3 / Bridge** — pre/post dilemmas → `TransferDeltas`.
 
-## Deferred / out of prototype scope
-
-- **Foregrounding** — stylistic deviation from linguistic norm that draws
-  attention to form (Miall & Kuiken; Shklovsky). Hypothesized to *oppose*
-  transportation (Kuijpers et al. 2014 H2). Year 1+ only.
-- **LIWC-22** — lexicon-based psycholinguistic tagger (Pennebaker et al.
-  2022). Evaluated and excluded from the prototype; local manual at
-  [`references/liwc-22-manual.pdf`](references/liwc-22-manual.pdf) (gitignored).
-
-## Open questions
-
-- _Should "identification" become a first-class field_, or remain a
-  composite of alignment + perspective taking + perceived similarity?
-- _Do we need a separate scale for narrative presence_ distinct from
-  transportation, following Busselle & Bilandzic (2009)?
+[Documentation](README.md)

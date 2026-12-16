@@ -132,67 +132,8 @@ Four properties we would otherwise have to reinvent:
 See [`12-tools-and-resources.md`](12-tools-and-resources.md) for repo
 links and pinned versions.
 
-## Modules
+## Development status
 
-| Module | File | Produces | Status |
-|--------|------|----------|--------|
-| Schema | `narrative/schema.py` | all families | placeholder |
-| Narrative form + characters (BookNLP wrapper) | `narrative/characters.py` | `narrative_form`, `characters[*]` | placeholder |
-| Sentiment / aesthetics (SentiArt) | `narrative/sentiment.py` | `affective_dynamics`, character Pseudo-Big5 | placeholder |
-| Imagery + affective dynamics | `narrative/story_world.py` | `imagery_affordances`, `affective_dynamics` | placeholder |
-| Plot dynamics + coherence (`langextract`) | `narrative/discourse.py` | `plot_dynamics`, `narrative_coherence` | placeholder |
-| Moral framing (`langextract` + Hobson) | `narrative/moral_extraction.py` | `moral_framing` | placeholder |
-| Realism / coherence diagnostics (optional Vera + NLI) | `narrative/verisimilitude.py` | `realism_affordances`, `diagnostics` | not yet stubbed |
-| Orchestration | `narrative/pipeline.py` | `NarrativeFeatures` | placeholder |
+The [schema](../src/story2belief/narrative/schema.py) and [extraction examples](../src/story2belief/prompts/moral_extraction.examples.py) are available. The tool integrations and end-to-end pipeline remain under development.
 
-## Validation strategy
-
-- **Manual sample**: hand-annotate a handful of features (focalization,
-  eventfulness, one candidate moral) on the two prototype texts; compare
-  against pipeline outputs.
-- **Inter-prompt agreement**: run moral extraction at two temperatures /
-  two prompt variants; report agreement.
-- **Theory checks**: the fairy tale should score lower on realism
-  affordances and differ in affective/plot dynamics from the realistic
-  short story.
-- **Controlled textual variants** (stronger than cross-story correlations):
-  selectively remove interior access, sensory detail, emotional language,
-  causal links, or plausible motivation while preserving plot and moral, and
-  check whether the corresponding reader-agent score moves in the expected
-  direction.
-- **External comparison** (not a gold standard): the **AbsORB corpus** of
-  reader reviews annotated with the four SWAS dimensions can be used to
-  compare the language of agent reflections with human absorption reports.
-- **Optional cross-check** (Year 1+): run [`andyreagan/core-stories`](https://github.com/andyreagan/core-stories)
-  on the two prototype texts and compare its emotional-arc decomposition
-  against our SentiArt `affective_dynamics.emotion_potential_arc`.
-
-## Year 1+ extensions (deliberately out of scope for the prototype)
-
-- **Foregrounding / style deviation** (Miall & Kuiken 1995; Hakemulder
-  2004). Stylistic deviation from norm — phonetic, lexical, syntactic,
-  or semantic — that arrests automatic comprehension and draws
-  attention to the form. In SWAS terms it *opposes* transportation
-  (Kuijpers et al. 2014 H2). Operationalization is contested (gold
-  standard is hand-coding "striking" passages per 100 words);
-  computational proxies include metaphor density, simile count, and
-  lexical-rarity z-scores against a reference corpus. Out of scope for
-  the prototype because (a) two prototype texts make norm-relative
-  metrics noisy, (b) it does not sit on the moral-transfer DV path,
-  and (c) it requires a larger reference corpus.
-- **Passage-level attention maps** — per-passage SWAS-attention
-  estimates rather than story-level averages.
-- **Narrative event chains** ([`kirubarajan/narrative_chains`](https://github.com/kirubarajan/narrative_chains))
-  for causal-density analysis beyond an LLM rating.
-- **Story knowledge graphs** for richer relational features.
-
-## Open questions
-
-- _Where do we draw the line between story-intrinsic and reader-relative
-  features?_ Reader-similarity is computed only at Layer-2 read-time from the
-  shared Pseudo-Big Five space.
-- _Should the pipeline emit passage-level features for downstream
-  attention modeling, or only story-level?_
-- _Do we fold the BookNLP supersense distribution into
-  `imagery_affordances.sensory_detail` directly, or keep it as a separate
-  `supersense_distribution` field?_
+[Human validation](18-validation-plan.md) · [Documentation](README.md)

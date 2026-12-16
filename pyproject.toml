@@ -4,7 +4,7 @@ version = "0.0.1"
 description = "A computational model of narrative persuasion: text features × reader profiles → moral transfer."
 readme = "README.md"
 requires-python = ">=3.11"
-license = { text = "TBD" }
+license = { text = "All rights reserved" }
 authors = [
     { name = "Polina Bakhturina" },
 ]
@@ -71,11 +71,6 @@ viz = [
     "plotly>=5.20",
 ]
 
-# Exposé workspace scripts (expose/scripts/*.py).
-expose = [
-    "python-docx>=1.1",
-]
-
 # Developer tooling.
 dev = [
     "pytest>=8.0",
@@ -86,11 +81,6 @@ dev = [
     "jupyterlab>=4.1",
     "python-docx>=1.1",
 ]
-
-# Top-level CLIs live in scripts/ and are invoked via the Makefile or
-# `uv run python scripts/<name>.py`. We deliberately do not expose them as
-# `[project.scripts]` console entry points yet -- when the scripts mature,
-# they can be moved into `story2belief.cli` and re-exposed here.
 
 [build-system]
 requires = ["hatchling"]

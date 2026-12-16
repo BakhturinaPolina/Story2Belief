@@ -5,7 +5,7 @@ purpose: >-
   Item text is loaded by the caller from configs/instruments/swas.yaml
   and injected as `{{ swas_items }}`; the prompt body never inlines the
   original items so that the YAML remains the single source of truth.
-  The character-similarity table (cosine over pseudo-Big5) is injected
+  The character-similarity table (normalised Manhattan similarity over pseudo-Big5) is injected
   as `{{ character_similarity_table }}` to inform but not force the
   character-alignment ratings.
 inputs:
@@ -15,12 +15,12 @@ inputs:
   - swas_items (list[dict]): loaded from configs/instruments/swas.yaml;
     each item has {id, dimension, original_code, text_en}
   - character_similarity_table (list[dict]): per major character,
-    {name: str, big5_similarity: float in [-1, 1]}
+    {name: str, big5_similarity: float in [0, 1]}
 outputs (JSON, must validate against readers.profile.SwasResponse):
   - attention, emotional_engagement, mental_imagery, transportation (0-10)
   - character_alignment: {character_name: int in [-10, 10]}
   - moral_uptake_confidence (0-10)
-  - character_similarity: {character_name: float in [-1, 1]} (echo of
+  - character_similarity: {character_name: float in [0, 1]} (echo of
     the input; stored for analysis)
 written_for: gpt-4o-class models with JSON mode, temperature=0
 source:
@@ -58,7 +58,7 @@ yield sympathy if the character is in distress.
 
 {{ text }}
 
-## Character similarity (pseudo-Big5 cosine, range -1 to 1)
+## Character similarity (normalised Manhattan similarity, range 0 to 1)
 
 | Character | Big5 similarity to reader |
 |-----------|--------------------------|
