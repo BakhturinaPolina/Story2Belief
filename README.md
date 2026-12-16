@@ -30,32 +30,7 @@ Story2Belief investigates how narrative perspective, emotional tone and readers�
 
 Before the experiment, researchers use the validated interpretations to select dilemmas with a similar moral conflict but different characters and events. The agent reads the story without being given the researchers’ preferred answer.
 
-```mermaid
-flowchart TD
-    T["Same literary text"] --> A1
-    T --> B2
-    subgraph A["A · Narrative Analysis Pipeline"]
-        A1["Identify perspective, tone and moral conflict"]
-        A2["Ground alternative moral readings in the text"]
-        A3["Human readers assess each interpretation"]
-        A1 --> A2 --> A3
-    end
-    subgraph B["B · AI Reader Simulation"]
-        B1["Assign traits and prior beliefs to an LLM agent"]
-        B2["The agent reads the story and reflects on it"]
-        B3["The agent reports engagement and its interpretation"]
-        B1 --> B2 --> B3
-    end
-    subgraph C["C · Moral Transfer Bridge"]
-        C1["Test the same moral conflict in new situations"]
-        C2["Compare judgements before and immediately after reading"]
-        C3["Vary story access and test again on a new dilemma"]
-        C4["Does reasoning shift towards a supported interpretation?"]
-        C1 --> C2 --> C3 --> C4
-    end
-    A3 -->|Reference interpretations| C1
-    B3 -->|Agent’s own interpretation| C1
-```
+![Story2Belief framework. Human reviewers and simulated readers interpret the same story. Parallel dilemmas test immediate and delayed moral transfer.](docs/figures/framework.png)
 
 **What changes across the three assessments?** Each time, the agent chooses an action, rates its confidence and explains its choice. The study tests whether its judgement and reasoning move towards or away from each supported interpretation.
 

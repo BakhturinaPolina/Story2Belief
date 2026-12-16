@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="938" viewBox="0 0 880 938" font-family="Arial, sans-serif"><title>Story2Belief research framework</title>
+<rect x="0" y="0" width="880" height="938" rx="0" fill="#ffffff"/>
+<rect x="292" y="14" width="296" height="52" rx="26" fill="#1d3048"/>
+<text x="440" y="48" font-size="23" fill="white" text-anchor="middle" font-weight="700">Same literary text</text>
+<path d="M440 66V83H222" fill="none" stroke="#43566b" stroke-width="2.5"/>
+<path d="M222 82v18" stroke="#43566b" stroke-width="2.5"/><path d="M216 97h12l-6 9z" fill="#43566b"/>
+<rect x="18" y="108" width="408" height="365" rx="14" fill="#edf7fa"/>
+<rect x="18" y="108" width="408" height="56" rx="14" fill="#155e75"/>
+<rect x="18" y="142" width="408" height="22" rx="0" fill="#155e75"/>
+<text x="222" y="144" font-size="23" fill="white" text-anchor="middle" font-weight="700">A · Narrative Analysis Pipeline</text>
+<text x="222" y="201" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">Identify perspective, tone</text>
+<text x="222" y="227" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">and moral conflict</text>
+<path d="M222 242v17" stroke="#155e75" stroke-width="2.5"/><path d="M216 256h12l-6 9z" fill="#155e75"/>
+<text x="222" y="304" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">Ground alternative moral</text>
+<text x="222" y="330" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">readings in the text</text>
+<path d="M222 345v17" stroke="#155e75" stroke-width="2.5"/><path d="M216 359h12l-6 9z" fill="#155e75"/>
+<text x="222" y="407" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">Human readers assess</text>
+<text x="222" y="433" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">each interpretation</text>
+<text x="222" y="507" font-size="21" fill="#155e75" text-anchor="middle" font-weight="700">Reference interpretations</text>
+<path d="M222 519v26" stroke="#155e75" stroke-width="2.5"/><path d="M216 542h12l-6 9z" fill="#155e75"/>
+<path d="M440 66V83H658" fill="none" stroke="#43566b" stroke-width="2.5"/>
+<path d="M658 82v18" stroke="#43566b" stroke-width="2.5"/><path d="M652 97h12l-6 9z" fill="#43566b"/>
+<rect x="454" y="108" width="408" height="365" rx="14" fill="#f3f1fc"/>
+<rect x="454" y="108" width="408" height="56" rx="14" fill="#57418e"/>
+<rect x="454" y="142" width="408" height="22" rx="0" fill="#57418e"/>
+<text x="658" y="144" font-size="23" fill="white" text-anchor="middle" font-weight="700">B · AI Reader Simulation</text>
+<text x="658" y="201" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">Assign traits and prior beliefs</text>
+<text x="658" y="227" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">to an LLM agent</text>
+<path d="M658 242v17" stroke="#57418e" stroke-width="2.5"/><path d="M652 256h12l-6 9z" fill="#57418e"/>
+<text x="658" y="304" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">The agent reads the story</text>
+<text x="658" y="330" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">and reflects on it</text>
+<path d="M658 345v17" stroke="#57418e" stroke-width="2.5"/><path d="M652 359h12l-6 9z" fill="#57418e"/>
+<text x="658" y="407" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">The agent reports engagement</text>
+<text x="658" y="433" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">and its interpretation</text>
+<text x="658" y="507" font-size="21" fill="#57418e" text-anchor="middle" font-weight="700">Agent’s own interpretation</text>
+<path d="M658 519v26" stroke="#57418e" stroke-width="2.5"/><path d="M652 542h12l-6 9z" fill="#57418e"/>
+<rect x="18" y="553" width="844" height="368" rx="14" fill="#eaf6f0"/>
+<rect x="18" y="553" width="844" height="56" rx="14" fill="#14634f"/>
+<rect x="18" y="585" width="844" height="24" rx="0" fill="#14634f"/>
+<text x="440" y="589" font-size="24" fill="white" text-anchor="middle" font-weight="700">C · Moral Transfer Bridge</text>
+<text x="440" y="647" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">Test the same moral conflict in new situations</text>
+<path d="M440 660v17" stroke="#14634f" stroke-width="2.5"/><path d="M434 674h12l-6 9z" fill="#14634f"/>
+<text x="440" y="721" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">Compare judgements before and immediately after reading</text>
+<path d="M440 734v17" stroke="#14634f" stroke-width="2.5"/><path d="M434 748h12l-6 9z" fill="#14634f"/>
+<text x="440" y="795" font-size="21" fill="#18283c" text-anchor="middle" font-weight="400">Vary story access and test again on a new dilemma</text>
+<path d="M440 808v17" stroke="#14634f" stroke-width="2.5"/><path d="M434 822h12l-6 9z" fill="#14634f"/>
+<text x="440" y="861" font-size="23" fill="#105442" text-anchor="middle" font-weight="700">Does reasoning shift towards</text>
+<text x="440" y="887" font-size="23" fill="#105442" text-anchor="middle" font-weight="700">a supported interpretation?</text>
+</svg>
